@@ -26,6 +26,60 @@ jobs:
           command: |
             docker images | grep smart-house
 
+      - run:
+          name: Crear entorno de prueba
+          command: |
+            docker network create smart-house-ci-network
+
+            docker run -d \
+              --name smart-house-ci-backend \
+              --network smart-house-ci-network \
+              -e PORT=3000 \
+              smart-house-backend:circleci
+
+            docker run -d \
+              --name smart-house-ci-frontend \
+              --network smart-house-ci-network \
+              smart-house-frontend:circleci
+
+      - run:
+          name: Probar comunicación entre contenedores
+          command: |
+            set -e
+
+            READY=0
+
+            for i in $(seq 1 30); do
+              if docker exec smart-house-ci-frontend \
+                wget -qO- http://smart-house-ci-backend:3000/api/health \
+                > health-response.json 2>/dev/null; then
+                READY=1
+                break
+              fi
+              sleep 2
+            done
+
+            if [ "$READY" -ne 1 ]; then
+              echo "ERROR: No se pudo consultar el backend."
+              docker logs smart-house-ci-backend
+              exit 1
+            fi
+
+            cat health-response.json
+
+            grep -q '"ok":true' health-response.json
+            grep -q '"service":"SMART HOUSE"' health-response.json
+            grep -q '"database":"SQLite"' health-response.json
+
+            echo "Prueba de comunicación superada."
+
+      - run:
+          name: Limpiar entorno de prueba
+          when: always
+          command: |
+            docker rm -f smart-house-ci-frontend smart-house-ci-backend || true
+            docker network rm smart-house-ci-network || true
+
 workflows:
   smart-house-pipeline:
     jobs:
