@@ -16,9 +16,19 @@ pipeline {
         stage('Build') {
             steps {
                 sh '''
-                    docker compose build backend frontend
-                '''
-                echo 'Imagenes Docker construidas correctamente.'
+                     set -e
+
+    			docker compose build backend frontend
+
+   		 	SHORT_COMMIT=$(git rev-parse --short HEAD)
+
+    			docker tag smart-house-ci-backend:latest smart-house-ci-backend:${BUILD_NUMBER}-${SHORT_COMMIT}
+    			docker tag smart-house-ci-frontend:latest smart-house-ci-frontend:${BUILD_NUMBER}-${SHORT_COMMIT}
+
+    			echo "Imagenes construidas y etiquetadas:"
+   			docker images | grep smart-house-ci
+			'''
+			echo 'Imagenes Docker construidas correctamente.'
             }
         }
 
