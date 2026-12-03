@@ -2,6 +2,15 @@
 
 Este archivo registra la evolución del proyecto SMART HOUSE a partir de los cambios realizados en el repositorio.
 
+## [1.4.0] - Integración continua en la nube y publicación automática
+
+- Se incorporó GitHub Actions para automatizar la construcción de las imágenes Docker.
+- Se implementó CircleCI como segundo servicio de integración continua en la nube.
+- Se automatizó la construcción de las imágenes del backend y frontend mediante CircleCI.
+- Se incorporaron pruebas automatizadas para verificar la comunicación entre los contenedores.
+- Se configuró la autenticación con Docker Hub mediante variables de entorno protegidas.
+- Se implementó la publicación automática de las imágenes del backend y frontend en Docker Hub.
+
 ## [1.3.0] - Integración y automatización CI
 
 - Se mejoró la prueba de comunicación entre los servicios mediante Docker Compose.
