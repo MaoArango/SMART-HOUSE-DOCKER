@@ -80,6 +80,41 @@ jobs:
             docker rm -f smart-house-ci-frontend smart-house-ci-backend || true
             docker network rm smart-house-ci-network || true
 
+      - run:
+          name: Iniciar sesión en Docker Hub
+          command: |
+            echo "$DOCKERHUB_TOKEN" | docker login \
+              -u "$DOCKERHUB_USERNAME" \
+              --password-stdin
+
+      - run:
+          name: Etiquetar y publicar imágenes
+          command: |
+            set -e
+
+            docker tag smart-house-backend:circleci \
+              "$DOCKERHUB_USERNAME/smart-house-backend:latest"
+
+            docker tag smart-house-backend:circleci \
+              "$DOCKERHUB_USERNAME/smart-house-backend:$CIRCLE_SHA1"
+
+            docker tag smart-house-frontend:circleci \
+              "$DOCKERHUB_USERNAME/smart-house-frontend:latest"
+
+            docker tag smart-house-frontend:circleci \
+              "$DOCKERHUB_USERNAME/smart-house-frontend:$CIRCLE_SHA1"
+
+            docker push "$DOCKERHUB_USERNAME/smart-house-backend:latest"
+            docker push "$DOCKERHUB_USERNAME/smart-house-backend:$CIRCLE_SHA1"
+
+            docker push "$DOCKERHUB_USERNAME/smart-house-frontend:latest"
+            docker push "$DOCKERHUB_USERNAME/smart-house-frontend:$CIRCLE_SHA1"
+
+      - run:
+          name: Cerrar sesión en Docker Hub
+          command: |
+            docker logout || true
+
 workflows:
   smart-house-pipeline:
     jobs:
