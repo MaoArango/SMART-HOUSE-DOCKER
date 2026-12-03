@@ -1,0 +1,32 @@
+﻿version: 2.1
+
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/base:current
+
+    steps:
+      - checkout
+
+      - setup_remote_docker:
+          docker_layer_caching: true
+
+      - run:
+          name: Construir imagen Backend
+          command: |
+            docker build -t smart-house-backend:circleci -f Dockerfile .
+
+      - run:
+          name: Construir imagen Frontend
+          command: |
+            docker build -t smart-house-frontend:circleci -f nginx/Dockerfile ./nginx
+
+      - run:
+          name: Verificar imágenes construidas
+          command: |
+            docker images | grep smart-house
+
+workflows:
+  smart-house-pipeline:
+    jobs:
+      - build-and-test
